@@ -1,0 +1,8 @@
+_dist/
+vendor/
+CLAUDE.md
+.claude/
+.cursor/
+.vscode/
+_docs/
+prompts/

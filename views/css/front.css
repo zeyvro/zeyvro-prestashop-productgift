@@ -1,0 +1,42 @@
+/**
+ * Zeyvro PrestaShop Module
+ *
+ * @author    Zeyvro <admin@zeyvro.com>
+ * @copyright 2026 Zeyvro
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
+.zv-productgift {
+  margin: 10px 0 14px;
+}
+.zv-productgift__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px dashed #b9b9b9;
+  border-radius: 4px;
+  background: #fff;
+}
+.zv-productgift__item + .zv-productgift__item {
+  margin-top: 8px;
+}
+.zv-productgift__img {
+  flex: 0 0 auto;
+  width: 64px;
+  height: auto;
+  object-fit: contain;
+}
+.zv-productgift__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zv-productgift__badge {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.zv-productgift__name {
+  font-size: 14px;
+  line-height: 1.3;
+}

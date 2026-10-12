@@ -1,0 +1,19 @@
+{
+    "name": "zeyvro/zeyvro-productgift",
+    "description": "Zeyvro PrestaShop module",
+    "type": "prestashop-module",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^1.12",
+        "prestashop/phpstan-prestashop": "2.0"
+    },
+    "config": {
+        "prepend-autoloader": false,
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        }
+    }
+}
