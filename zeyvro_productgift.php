@@ -28,7 +28,7 @@ class Zeyvro_Productgift extends Module
     public const ZV_TAB_NAME = 'Product Gift';       // visible name in BO sidebar
     public const ZV_TAB_ICON = 'card_giftcard';      // Material Design icon
     public const ZV_ADS_VARIANT = 'free';              // 'free' | 'paid'
-    public const ZV_LICENSE_TYPE = 'free';             // 'free' | 'paid' | 'addons' — build injects @license + LICENSE
+    public const ZV_LICENSE_TYPE = 'free';             // 'free' | 'paid' | 'addons' — the build stamps the license header + LICENSE
     public const ZV_SCHEMA_TABV = 'A';               // bump only when tab structure changes
     public const ZV_SCHEMA_KEY = 'ZEYVROPRODUCTGIFT_TABV';
     public const ZV_HOOKS = ['displayUnderProductVariants', 'actionFrontControllerSetMedia'];
@@ -36,8 +36,8 @@ class Zeyvro_Productgift extends Module
     public function __construct()
     {
         $this->name = 'zeyvro_productgift';
-        $this->tab = 'pricing_promotion';
-        $this->version = '0.1.0';
+        $this->tab = 'promotions';
+        $this->version = '0.1.1';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '8.99.99'];
@@ -282,8 +282,8 @@ class Zeyvro_Productgift extends Module
             );
         }
         if ($idImage <= 0) {
-            $cover = Image::getCover((int) $gift->id);
-            $idImage = is_array($cover) ? (int) $cover['id_image'] : 0;
+            $cover = Product::getCover((int) $gift->id);
+            $idImage = (int) ($cover['id_image'] ?? 0);
         }
         if ($idImage <= 0) {
             return null;

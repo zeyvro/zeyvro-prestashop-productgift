@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 0.1.1 — 2026-10-12
+
+### Corregido (ES)
+- Portada del regalo con `Product::getCover` (PHPStan contra el núcleo real 8.2.8: `Image::getCover` está documentado como `bool`). Sin cambios de funcionamiento.
+
+### Fixed (EN)
+- Gift cover image read with `Product::getCover` (PHPStan against the real 8.2.8 core: `Image::getCover` is documented as `bool`). No behaviour change.
+
 ## 0.1.0 — 2026-10-12
 
 ### Añadido (ES)

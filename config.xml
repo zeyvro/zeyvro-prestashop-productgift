@@ -2,10 +2,10 @@
 <module>
     <name>zeyvro_productgift</name>
     <displayName><![CDATA[Zeyvro Product Gift]]></displayName>
-    <version><![CDATA[0.1.0]]></version>
+    <version><![CDATA[0.1.1]]></version>
     <description><![CDATA[Give a free product with another product or pack, using native PrestaShop cart rules.]]></description>
     <author><![CDATA[Zeyvro]]></author>
-    <tab><![CDATA[pricing_promotion]]></tab>
+    <tab><![CDATA[promotions]]></tab>
     <is_configurable>1</is_configurable>
     <need_instance>0</need_instance>
     <limited_countries></limited_countries>

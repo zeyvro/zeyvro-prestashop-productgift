@@ -21,6 +21,7 @@ $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_2e6136ec9375eba8975
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_91222f88f2e834ebb2d250a2822d25ef'] = 'Elige el producto que lleva el regalo.';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_d3b206d196cd6be3a2764c1fb90b200f'] = 'Borrar seleccionados';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_e067018d7a795883aae20dff5aeeda64'] = '¿Borrar los regalos seleccionados y sus reglas de carrito?';
+$_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_e1a028559f9f53b63f6b88387a29d91d'] = 'Descúbrelos →';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_3c082f36f20b580d49db49b1ab6d4619'] = 'De 1 a %d. Cada unidad es una regla de carrito.';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_0d9175fe89fb80d815e7d03698b6e83a'] = 'Regalo';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_66746dca3e1bee8182e01dfc9ce82c99'] = 'Producto regalo';
@@ -31,6 +32,7 @@ $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_e23def5e4965ac6802c
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_b718adec73e04ce3ec720dd11a06a308'] = 'ID';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_155b0c16f2ef0f30ffa86dc12a0b656e'] = 'Si el regalo tiene combinaciones, elige la que se regala.';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_bafd7322c6e97d25b6299b5d6fe8920b'] = 'No';
+$_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_212648795ee66b21e544548fc3e0c896'] = 'Módulos premium para PrestaShop 8 — sin suscripciones, sin ataduras. Código limpio, pago único.';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_deb10517653c255364175796ace3553f'] = 'Producto';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_2d41d2864ae02e5a7ea066a7a14b407a'] = 'Regalo con producto';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_694e8d1f2ee056f98ee488bdc4982d73'] = 'Cantidad';

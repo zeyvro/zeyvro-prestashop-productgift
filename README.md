@@ -1,6 +1,6 @@
 # zeyvro_productgift — Zeyvro Product Gift
 
-![Version](https://img.shields.io/badge/version-0.1.0-6C63FF)
+![Version](https://img.shields.io/badge/version-0.1.1-6C63FF)
 ![PrestaShop](https://img.shields.io/badge/PrestaShop-8.2-00D9A3)
 ![PHP](https://img.shields.io/badge/PHP-8.2-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)

@@ -1,4 +1,4 @@
-# FUNCIONES — zeyvro_productgift 0.1.0
+# FUNCIONES — zeyvro_productgift 0.1.1
 
 - Fecha: 2026-10-12 (Code, sesión PGIFT, camino A)
 - Medido en: el código de este repo, el mismo que empaqueta `build-module-zip.py` (rangos sacados con un script: firma → llave de cierre).
@@ -14,7 +14,7 @@
 | F6 | Consultas | `Row` `getActiveForProduct` :303-314 · `existsDuplicate` :319-330 · `log` :358-364 | Filas activas de un producto · duplicados · log que no lanza. |
 | F7 | Bloque en la ficha | `hookDisplayUnderProductVariants` :164-183 · `getCurrentProduct` :188-208 · `getVisibleGifts` :216-248 · `getImageType` :253-263 · `getGiftImage` :270-298 · `views/templates/hook/gift.tpl` | Imagen, nombre y «🎁 REGALO», sin precio. Oculto si el regalo está inactivo o sin stock (con gestión de stock). |
 | F8 | CSS de la ficha | `hookActionFrontControllerSetMedia` :137-156 · `views/css/front.css` | Solo en `product` y solo si hay filas activas. |
-| F9 | Auto-upgrade | `runAutoUpgrade` :305-375 · `isModuleManagerRequest` :382-387 | Igual que la plantilla (clave `ZEYVROPRODUCTGIFT_VERSION`). Sin `upgrade-*.php` en la 0.1.0. |
+| F9 | Auto-upgrade | `runAutoUpgrade` :305-375 · `isModuleManagerRequest` :382-387 | Igual que la plantilla (clave `ZEYVROPRODUCTGIFT_VERSION`). Sin `upgrade-*.php` (0.1.0 y 0.1.1 sin cambios de esquema). |
 | F10 | Pestañas y auto-reparación | `Trait` `ensureTabs` :227-243 · `zvEnsureParentTab` :258-313 · `zvEnsureChildTab` :319-348 · `zvUninstallTab` :353-369 · `hookActionAdminControllerSetMedia` :432-440 · `zvEnsureHooks` :450-482 | Pestaña bajo `AdminZeyvroParent` y hooks que falten. |
 | F11 | Log, OPcache y ayudas | `Trait` `zvLog` :63-72 · `zvInvalidateOwnOpcache` :86-112 · `zvEscapeLike` :121-124 · `zvDbWrite` :131-140 · `zvStripBasePath` :146-160 · `zvToShopPath` :170-182 · `zvShopBaseUri` :189-199 · `zvIsAllowedRedirectUrl` :206-216 | Comunes a todos los módulos. |
 | F12 | Anuncios Zeyvro | `Trait` `renderZeyvroAds` :582-599 · `zvLoadPromoCards` :605-682 · `zvFetchPromoFeed` :688-712 · `zvRenderGenericBanner` :719-751 · `zvBuildAdsHtml` :757-804 | Variante `free`, al pie de la lista. |
