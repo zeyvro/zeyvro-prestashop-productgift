@@ -17,7 +17,7 @@ require_once dirname(__FILE__) . '/classes/ZeyvroProductgiftRow.php';
  * Regalo con producto: cada fila del BO (producto origen → producto regalo) se convierte en
  * reglas de carrito NATIVAS de PrestaShop (sin código, acción «regalar producto»). Carrito,
  * stock y factura los hace el núcleo; el módulo gestiona las reglas, pinta el aviso
- * «🎁 REGALO» en la ficha y hace que el carrito muestre el regalo como regalo.
+ * «🎁 REGALO» en la ficha y hace que carrito, confirmación y correo muestren el regalo como regalo.
  */
 class Zeyvro_Productgift extends Module
 {
@@ -33,14 +33,32 @@ class Zeyvro_Productgift extends Module
     public const ZV_SCHEMA_KEY = 'ZEYVROPRODUCTGIFT_TABV';
     /** delete_url de la línea de una regla del módulo (front.css oculta ese enlace). */
     public const GIFT_RULE_ANCHOR = '#zv-productgift';
+    /** Marca invisible (U+2063) en el sitio del precio del regalo; views/js/front.js la cambia por su foto. */
+    public const GIFT_PRICE_MARK = "\u{2063}";
+    /** Lado, en px, de la foto del regalo en el sitio del precio (fijo: no mueve el layout). */
+    public const GIFT_PRICE_IMG = 40;
 
-    public const ZV_HOOKS = ['displayUnderProductVariants', 'actionFrontControllerSetMedia', 'actionPresentCart'];
+    public const ZV_HOOKS = [
+        'displayUnderProductVariants',
+        'actionFrontControllerSetMedia',
+        'actionPresentCart',
+        'actionPresentOrder',
+        'actionPaymentModuleProductVarTplAfter',
+        'actionEmailSendBefore',
+    ];
+
+    /** @var bool true mientras hookActionPresentOrder lee las líneas del pedido (el carrito va sin tocar) */
+    private static $zvSkipCartPresent = false;
+    /** @var array<int, array<string, array{id_product: int, id_product_attribute: int, units: int, wt: float, te: float}>> regalos por carrito, al montar el correo */
+    private static $zvMailGiftsByCart = [];
+    /** @var array<int, array<string, bool>> líneas del correo marcadas como regalo, por pedido */
+    private static $zvMailMarked = [];
 
     public function __construct()
     {
         $this->name = 'zeyvro_productgift';
         $this->tab = 'promotions';
-        $this->version = '0.1.2';
+        $this->version = '0.1.6';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '8.99.99'];
@@ -134,15 +152,17 @@ class Zeyvro_Productgift extends Module
      * =================================================================== */
 
     /**
-     * CSS solo donde hace falta: fichas con regalo (el bloque) y páginas con un carrito que lleva
-     * un regalo del módulo (ocultar el «quitar» de su regla). Con CCC se funde en la hoja del
-     * tema: cero peticiones extra.
+     * CSS y JS solo donde hay regalo: fichas con regalo (el bloque, y el carrito desplegable al
+     * añadir el producto), páginas con un carrito que lleva un regalo del módulo y la confirmación
+     * o el detalle de un pedido con regalo. El JS cambia la marca del precio por la foto del regalo.
+     * Con CCC ambos se funden en los ficheros del tema: cero peticiones extra.
      */
     public function hookActionFrontControllerSetMedia($params): void
     {
         try {
             $controller = $this->context->controller;
-            if (!$this->zvNeedsFrontCss($controller)) {
+            $keys = $this->zvFrontGiftKeys($controller);
+            if (!$keys) {
                 return;
             }
             $controller->registerStylesheet(
@@ -150,31 +170,97 @@ class Zeyvro_Productgift extends Module
                 'modules/' . $this->name . '/views/css/front.css',
                 ['media' => 'all', 'priority' => 200]
             );
+            $gifts = $this->zvFrontGiftData($keys);
+            if ($gifts) {
+                Media::addJsDef(['zvProductGift' => ['gifts' => $gifts]]);
+                $controller->registerJavascript(
+                    'module-zeyvro-productgift',
+                    'modules/' . $this->name . '/views/js/front.js',
+                    ['position' => 'bottom', 'priority' => 200]
+                );
+            }
         } catch (Throwable $t) {
             $this->zvLog('zeyvro_productgift setMedia: ' . $t->getMessage(), 3);
         }
     }
 
     /**
+     * Regalos que puede pintar la página: los de la ficha (filas activas), los del carrito y los
+     * del pedido de la confirmación o del detalle (solo si el pedido es del cliente).
+     *
      * @param mixed $controller
+     *
+     * @return array<string, array{0: int, 1: int}> "producto-combinación" => [id_product, id_product_attribute]
      */
-    private function zvNeedsFrontCss($controller): bool
+    private function zvFrontGiftKeys($controller): array
     {
-        if (isset($controller->php_self) && $controller->php_self === 'product') {
+        $keys = [];
+        $page = isset($controller->php_self) ? (string) $controller->php_self : '';
+        if ($page === 'product') {
             $idProduct = (int) Tools::getValue('id_product');
-            if ($idProduct > 0 && ZeyvroProductgiftRow::getActiveForProduct($idProduct, (int) $this->context->shop->id)) {
-                return true;
+            if ($idProduct > 0) {
+                foreach (ZeyvroProductgiftRow::getActiveForProduct($idProduct, (int) $this->context->shop->id) as $row) {
+                    $keys[(int) $row['id_gift_product'] . '-' . (int) $row['id_gift_attribute']] = [(int) $row['id_gift_product'], (int) $row['id_gift_attribute']];
+                }
             }
         }
         $cart = $this->context->cart;
+        if ($cart instanceof Cart && $cart->id && self::cartHasModuleGift((int) $cart->id)) {
+            foreach (self::getModuleGiftRules($cart) as $gift) {
+                $keys[$gift['id_product'] . '-' . $gift['id_product_attribute']] = [$gift['id_product'], $gift['id_product_attribute']];
+            }
+        }
+        if ($page === 'order-confirmation' || $page === 'order-detail') {
+            $idOrder = (int) Tools::getValue('id_order');
+            $customer = $this->context->customer;
+            if ($idOrder > 0 && $customer instanceof Customer && $customer->id
+                && (int) Db::getInstance()->getValue('SELECT `id_customer` FROM `' . _DB_PREFIX_ . 'orders` WHERE `id_order` = ' . $idOrder) === (int) $customer->id
+            ) {
+                foreach (self::getOrderGifts($idOrder) as $gift) {
+                    $keys[$gift['id_product'] . '-' . $gift['id_product_attribute']] = [$gift['id_product'], $gift['id_product_attribute']];
+                }
+            }
+        }
 
-        return $cart instanceof Cart && $cart->id && self::cartHasModuleGift((int) $cart->id);
+        return $keys;
+    }
+
+    /**
+     * Datos de cada regalo para el JS: nombre del producto (para encontrar su línea), alt con la
+     * combinación, foto de portada y tamaño fijo.
+     *
+     * @param array<string, array{0: int, 1: int}> $keys
+     *
+     * @return array<int, array{name: string, alt: string, img: string, w: int, h: int}>
+     */
+    private function zvFrontGiftData(array $keys): array
+    {
+        $idLang = (int) $this->context->language->id;
+        $idShop = (int) $this->context->shop->id;
+        $imageType = $this->getImageType();
+        $data = [];
+        foreach ($keys as [$idProduct, $idAttribute]) {
+            $gift = new Product($idProduct, false, $idLang, $idShop);
+            if (!Validate::isLoadedObject($gift)) {
+                continue;
+            }
+            $image = $this->getGiftImage($gift, $idAttribute, $imageType);
+            $data[] = [
+                'name' => (string) $gift->name,
+                'alt' => (string) Product::getProductName($idProduct, $idAttribute ?: null, $idLang),
+                'img' => $image === null ? '' : $image['url'],
+                'w' => self::GIFT_PRICE_IMG,
+                'h' => self::GIFT_PRICE_IMG,
+            ];
+        }
+
+        return $data;
     }
 
     /**
      * Carrito con regalos de este módulo, en cualquier sitio donde se presente (página del carrito,
      * carrito desplegable, checkout del núcleo o de un módulo): el producto regalado no se pinta
-     * como una línea de producto; se queda en la línea de su regla («🎁 REGALO: <nombre>», sin
+     * como una línea de producto; se queda en la línea de su regla («REGALO: <nombre>», sin
      * importe y sin botón de quitar). Para que cuadre con el total, el subtotal de productos y el
      * de descuentos dejan de contar el regalo (su precio y su descuento son el mismo importe).
      * El carrito y el pedido reales no cambian: solo cambia lo que se pinta.
@@ -184,6 +270,9 @@ class Zeyvro_Productgift extends Module
         if (!isset($params['presentedCart'])
             || !$params['presentedCart'] instanceof \PrestaShop\PrestaShop\Adapter\Presenter\Cart\CartLazyArray
         ) {
+            return;
+        }
+        if (self::$zvSkipCartPresent) {
             return;
         }
         try {
@@ -287,14 +376,14 @@ class Zeyvro_Productgift extends Module
 
         $vouchers = $presented['vouchers'];
         if (!empty($vouchers['added']) && is_array($vouchers['added'])) {
-            $label = '🎁 ' . $this->l('GIFT') . ': ';
+            $label = $this->l('GIFT') . ': ';
             foreach ($vouchers['added'] as $key => $voucher) {
                 $idCartRule = (int) ($voucher['id_cart_rule'] ?? 0);
                 if (!isset($names[$idCartRule])) {
                     continue;
                 }
                 $vouchers['added'][$key]['name'] = $label . $names[$idCartRule];
-                $vouchers['added'][$key]['reduction_formatted'] = '';
+                $vouchers['added'][$key]['reduction_formatted'] = self::GIFT_PRICE_MARK;
                 $vouchers['added'][$key]['code'] = '';
                 // Sin enlace de quitar: los temas que lo pintan siempre lo ven oculto por front.css.
                 $vouchers['added'][$key]['delete_url'] = self::GIFT_RULE_ANCHOR;
@@ -359,6 +448,289 @@ class Zeyvro_Productgift extends Module
         $property->setAccessible(true);
 
         return $property->getValue($object);
+    }
+
+    /**
+     * Confirmación del pedido e historial del cliente (OrderPresenter): la línea del producto
+     * regalado se queda, con su foto, pero sin precio; el subtotal de productos y el de descuentos
+     * dejan de contar el regalo. El pedido real no cambia: solo cambia lo que se pinta.
+     */
+    public function hookActionPresentOrder($params): void
+    {
+        if (!isset($params['presentedOrder'])
+            || !$params['presentedOrder'] instanceof \PrestaShop\PrestaShop\Adapter\Presenter\Order\OrderLazyArray
+        ) {
+            return;
+        }
+        try {
+            $presented = $params['presentedOrder'];
+            $order = self::zvReadProperty(new ReflectionClass($presented), $presented, 'order');
+            if (!$order instanceof Order || !$order->id) {
+                return;
+            }
+            $units = self::zvGiftUnits(self::getOrderGifts((int) $order->id));
+            if (!$units) {
+                return;
+            }
+            // Las líneas del pedido se cruzan con el carrito presentado para sacar la foto: con el
+            // carrito tal cual (sin pasar por hookActionPresentCart), el regalo conserva la suya.
+            self::$zvSkipCartPresent = true;
+            try {
+                $products = $presented['products'];
+            } finally {
+                self::$zvSkipCartPresent = false;
+            }
+            $withTax = (new \PrestaShop\PrestaShop\Adapter\Presenter\Cart\CartPresenter())->includeTaxes();
+            $amount = 0.0;
+            foreach ($products as $key => $product) {
+                $k = (int) $product['product_id'] . '-' . (int) $product['product_attribute_id'];
+                if (!isset($units[$k]) || (int) $product['product_quantity'] !== $units[$k]['units']) {
+                    continue;
+                }
+                $products[$key]['price'] = self::GIFT_PRICE_MARK;
+                $products[$key]['total'] = '';
+                $products[$key]['unit_price_full'] = '';
+                $products[$key]['zv_gift'] = true;
+                $amount += $withTax ? $units[$k]['wt'] : $units[$k]['te'];
+            }
+            if ($amount <= 0) {
+                return;
+            }
+            $presented->offsetSet('products', $products, true);
+
+            $currency = Currency::getCurrencyInstance((int) $order->id_currency);
+            $formatter = new \PrestaShop\PrestaShop\Adapter\Product\PriceFormatter();
+            $subtotals = [];
+            foreach ($presented['subtotals'] as $name => $subtotal) {
+                $subtotals[$name] = $subtotal;
+            }
+            if (isset($subtotals['products']['amount'])) {
+                $subtotals['products']['amount'] = max(0.0, (float) $subtotals['products']['amount'] - $amount);
+                $subtotals['products']['value'] = $formatter->format($subtotals['products']['amount'], $currency);
+            }
+            if (!empty($subtotals['discounts']['amount'])) {
+                $rest = (float) $subtotals['discounts']['amount'] - $amount;
+                if ($rest < 0.005) {
+                    $subtotals['discounts'] = ['type' => 'discount', 'label' => null, 'amount' => null, 'value' => ''];
+                } else {
+                    $subtotals['discounts']['amount'] = $rest;
+                    $subtotals['discounts']['value'] = $formatter->format($rest, $currency);
+                }
+            }
+            $presented->offsetSet('subtotals', $subtotals, true);
+        } catch (ReflectionException $e) {
+            // Otra versión del núcleo sin esa propiedad: la confirmación se queda como la da el núcleo.
+        } catch (Throwable $t) {
+            $this->zvLog('zeyvro_productgift presentOrder: ' . $t->getMessage(), 3);
+        }
+    }
+
+    /**
+     * Correo de confirmación, línea a línea: la del regalo va sin precio unitario y con una marca
+     * en el importe, que hookActionEmailSendBefore cambia por la foto del regalo.
+     */
+    public function hookActionPaymentModuleProductVarTplAfter($params): void
+    {
+        try {
+            if (!isset($params['product_var_tpl'], $params['order']) || !$params['order'] instanceof Order) {
+                return;
+            }
+            $order = $params['order'];
+            $idCart = (int) $order->id_cart;
+            if (!isset(self::$zvMailGiftsByCart[$idCart])) {
+                self::$zvMailGiftsByCart[$idCart] = self::zvGiftUnits(self::getModuleGiftRules(new Cart($idCart)));
+            }
+            $units = self::$zvMailGiftsByCart[$idCart];
+            $line = $params['product_var_tpl'];
+            $k = (int) $line['id_product'] . '-' . (int) $line['id_product_attribute'];
+            if (!isset($units[$k]) || (int) $line['quantity'] !== $units[$k]['units']) {
+                return;
+            }
+            $params['product_var_tpl']['unit_price'] = '';
+            $params['product_var_tpl']['unit_price_full'] = '';
+            $params['product_var_tpl']['price'] = self::zvMailToken($k);
+            self::$zvMailMarked[(int) $order->id][$k] = true;
+        } catch (Throwable $t) {
+            $this->zvLog('zeyvro_productgift mail line: ' . $t->getMessage(), 3);
+        }
+    }
+
+    /**
+     * Correo de confirmación, al enviarlo: foto del regalo en el sitio de su importe, sin la línea
+     * de su regla en los descuentos, y «Productos» / «Descuentos» sin el regalo. Nunca para el envío.
+     */
+    public function hookActionEmailSendBefore($params): bool
+    {
+        try {
+            if (!isset($params['template'], $params['templateVars'])
+                || $params['template'] !== 'order_conf'
+                || !is_array($params['templateVars'])
+            ) {
+                return true;
+            }
+            $idOrder = (int) ($params['templateVars']['{id_order}'] ?? 0);
+            if ($idOrder <= 0 || empty(self::$zvMailMarked[$idOrder])) {
+                return true;
+            }
+            $marked = self::$zvMailMarked[$idOrder];
+            unset(self::$zvMailMarked[$idOrder]);
+            $order = new Order($idOrder);
+            $gifts = self::getOrderGifts($idOrder);
+            $units = self::zvGiftUnits($gifts);
+            $withTax = Product::getTaxCalculationMethod() != PS_TAX_EXC;
+            $amount = 0.0;
+            foreach (array_keys($marked) as $k) {
+                $token = self::zvMailToken($k);
+                $image = isset($units[$k])
+                    ? $this->zvMailImageTag($units[$k]['id_product'], $units[$k]['id_product_attribute'], (int) $order->id_lang)
+                    : '';
+                if (isset($params['templateVars']['{products}'])) {
+                    $params['templateVars']['{products}'] = str_replace($token, $image, (string) $params['templateVars']['{products}']);
+                }
+                if (isset($params['templateVars']['{products_txt}'])) {
+                    $params['templateVars']['{products_txt}'] = str_replace($token, $this->l('GIFT'), (string) $params['templateVars']['{products_txt}']);
+                }
+                if (isset($units[$k])) {
+                    $amount += $withTax ? $units[$k]['wt'] : $units[$k]['te'];
+                }
+            }
+            foreach ($gifts as $gift) {
+                if (!isset($marked[$gift['id_product'] . '-' . $gift['id_product_attribute']])) {
+                    continue;
+                }
+                if (isset($params['templateVars']['{discounts}'])) {
+                    $params['templateVars']['{discounts}'] = self::zvDropRuleRow((string) $params['templateVars']['{discounts}'], $gift['name']);
+                }
+                if (isset($params['templateVars']['{discounts_txt}'])) {
+                    $kept = [];
+                    foreach (explode("\n", (string) $params['templateVars']['{discounts_txt}']) as $txtLine) {
+                        if (strpos($txtLine, $gift['name']) === false) {
+                            $kept[] = $txtLine;
+                        }
+                    }
+                    $params['templateVars']['{discounts_txt}'] = implode("\n", $kept);
+                }
+            }
+            if ($amount > 0) {
+                $locale = Tools::getContextLocale($this->context);
+                $iso = (string) (new Currency((int) $order->id_currency))->iso_code;
+                $products = ($withTax ? (float) $order->total_products_wt : (float) $order->total_products) - $amount;
+                $discounts = ($withTax ? (float) $order->total_discounts : (float) $order->total_discounts_tax_excl) - $amount;
+                $params['templateVars']['{total_products}'] = $locale->formatPrice(max(0.0, $products), $iso);
+                $params['templateVars']['{total_discounts}'] = $locale->formatPrice(max(0.0, $discounts), $iso);
+            }
+        } catch (Throwable $t) {
+            $this->zvLog('zeyvro_productgift mail: ' . $t->getMessage(), 3);
+        }
+
+        return true;
+    }
+
+    /**
+     * Reglas de este módulo aplicadas a un pedido, con el producto que regalan y su importe.
+     *
+     * @return array<int, array{id_product: int, id_product_attribute: int, wt: float, te: float, name: string}>
+     */
+    private static function getOrderGifts(int $idOrder): array
+    {
+        $rows = Db::getInstance()->executeS(
+            'SELECT ocr.`id_cart_rule`, ocr.`name`, ocr.`value`, ocr.`value_tax_excl`, cr.`gift_product`, cr.`gift_product_attribute`
+             FROM `' . _DB_PREFIX_ . 'order_cart_rule` ocr
+             INNER JOIN `' . _DB_PREFIX_ . 'zeyvro_productgift_rule` r ON (r.`id_cart_rule` = ocr.`id_cart_rule`)
+             INNER JOIN `' . _DB_PREFIX_ . 'cart_rule` cr ON (cr.`id_cart_rule` = ocr.`id_cart_rule`)
+             WHERE ocr.`id_order` = ' . (int) $idOrder . ' AND ocr.`deleted` = 0 AND cr.`gift_product` > 0'
+        );
+        $gifts = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $gifts[(int) $row['id_cart_rule']] = [
+                'id_product' => (int) $row['gift_product'],
+                'id_product_attribute' => (int) $row['gift_product_attribute'],
+                'wt' => (float) $row['value'],
+                'te' => (float) $row['value_tax_excl'],
+                'name' => (string) $row['name'],
+            ];
+        }
+
+        return $gifts;
+    }
+
+    /**
+     * Agrupa los regalos por producto y combinación: unidades regaladas e importe.
+     *
+     * @param array<int, array{id_product: int, id_product_attribute: int, wt: float, te: float}> $gifts
+     *
+     * @return array<string, array{id_product: int, id_product_attribute: int, units: int, wt: float, te: float}>
+     */
+    private static function zvGiftUnits(array $gifts): array
+    {
+        $units = [];
+        foreach ($gifts as $gift) {
+            $k = $gift['id_product'] . '-' . $gift['id_product_attribute'];
+            if (!isset($units[$k])) {
+                $units[$k] = [
+                    'id_product' => $gift['id_product'],
+                    'id_product_attribute' => $gift['id_product_attribute'],
+                    'units' => 0,
+                    'wt' => 0.0,
+                    'te' => 0.0,
+                ];
+            }
+            ++$units[$k]['units'];
+            $units[$k]['wt'] += $gift['wt'];
+            $units[$k]['te'] += $gift['te'];
+        }
+
+        return $units;
+    }
+
+    private static function zvMailToken(string $key): string
+    {
+        return '[zv-pgift:' . $key . ']';
+    }
+
+    /**
+     * Quita del HTML de descuentos del correo la fila de una regla (las filas empiezan por
+     * <tr class="conf_body">). Si la plantilla es otra y no la encuentra, lo deja como está.
+     */
+    private static function zvDropRuleRow(string $html, string $name): string
+    {
+        $parts = preg_split('/(?=<tr class="conf_body">)/', $html);
+        if (!is_array($parts)) {
+            return $html;
+        }
+        $escaped = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        $kept = [];
+        foreach ($parts as $part) {
+            if (strpos($part, '<tr class="conf_body">') === 0
+                && (strpos($part, $escaped) !== false || strpos($part, $name) !== false)
+            ) {
+                continue;
+            }
+            $kept[] = $part;
+        }
+
+        return implode('', $kept);
+    }
+
+    /**
+     * Foto de portada del regalo para el correo (URL absoluta, sin cargas del front).
+     */
+    private function zvMailImageTag(int $idProduct, int $idAttribute, int $idLang): string
+    {
+        $gift = new Product($idProduct, false, $idLang);
+        if (!Validate::isLoadedObject($gift)) {
+            return '';
+        }
+        $image = $this->getGiftImage($gift, $idAttribute, $this->getImageType());
+        if ($image === null) {
+            return '';
+        }
+        $name = (string) Product::getProductName($idProduct, $idAttribute ?: null, $idLang);
+        $width = $image['width'] > 0 ? min(60, $image['width']) : 60;
+
+        return '<img src="' . htmlspecialchars($image['url'], ENT_QUOTES, 'UTF-8') . '" width="' . $width
+            . '" alt="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8')
+            . '" style="display:block;border:0;max-width:' . $width . 'px;height:auto">';
     }
 
     /**

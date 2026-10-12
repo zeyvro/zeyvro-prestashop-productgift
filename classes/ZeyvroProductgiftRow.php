@@ -110,9 +110,18 @@ class ZeyvroProductgiftRow extends ObjectModel
                     continue;
                 }
                 if (count($kept) >= $want) {
+                    self::releaseOpenCarts((int) $cartRule->id);
                     $cartRule->delete();
                     $this->unlinkCartRule($idCartRule);
                     continue;
+                }
+                // Desactivada o con otro regalo: fuera de los carritos abiertos antes de cambiarla, para que
+                // Cart::removeCartRule quite el regalo que puso (el núcleo no lo hace solo).
+                if (!$this->active
+                    || (int) $cartRule->gift_product !== (int) $this->id_gift_product
+                    || (int) $cartRule->gift_product_attribute !== (int) $this->id_gift_attribute
+                ) {
+                    self::releaseOpenCarts((int) $cartRule->id);
                 }
                 $this->fillCartRule($cartRule);
                 if (!$cartRule->update()) {
@@ -153,9 +162,34 @@ class ZeyvroProductgiftRow extends ObjectModel
         foreach ($this->getCartRuleIds() as $idCartRule) {
             $cartRule = new CartRule($idCartRule);
             if (Validate::isLoadedObject($cartRule)) {
+                self::releaseOpenCarts($idCartRule);
                 $cartRule->delete();
             }
             $this->unlinkCartRule($idCartRule);
+        }
+    }
+
+    /**
+     * Quita la regla de los carritos que aún no son pedido, por Cart::removeCartRule, que también
+     * quita su regalo. El núcleo deja en el carrito una regla ya aplicada aunque luego se desactive
+     * (CartRule::checkValidity con $alreadyInCart), y el regalo seguiría ahí. Los pedidos no se tocan.
+     */
+    public static function releaseOpenCarts(int $idCartRule): void
+    {
+        try {
+            $rows = Db::getInstance()->executeS(
+                'SELECT ccr.`id_cart` FROM `' . _DB_PREFIX_ . 'cart_cart_rule` ccr
+                 LEFT JOIN `' . _DB_PREFIX_ . 'orders` o ON (o.`id_cart` = ccr.`id_cart`)
+                 WHERE ccr.`id_cart_rule` = ' . (int) $idCartRule . ' AND o.`id_order` IS NULL'
+            );
+            foreach (is_array($rows) ? $rows : [] as $row) {
+                $cart = new Cart((int) $row['id_cart']);
+                if (Validate::isLoadedObject($cart)) {
+                    $cart->removeCartRule($idCartRule);
+                }
+            }
+        } catch (Throwable $t) {
+            self::log('releaseOpenCarts #' . $idCartRule . ': ' . $t->getMessage());
         }
     }
 
@@ -344,10 +378,14 @@ class ZeyvroProductgiftRow extends ObjectModel
     }
 
     /**
-     * Desinstalación: desactiva (no borra) las reglas del módulo.
+     * Desinstalación: desactiva (no borra) las reglas del módulo y las saca de los carritos abiertos.
      */
     public static function disableAllCartRules(): void
     {
+        $rows = Db::getInstance()->executeS('SELECT `id_cart_rule` FROM `' . _DB_PREFIX_ . 'zeyvro_productgift_rule`');
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            self::releaseOpenCarts((int) $row['id_cart_rule']);
+        }
         Db::getInstance()->execute(
             'UPDATE `' . _DB_PREFIX_ . 'cart_rule` cr
              INNER JOIN `' . _DB_PREFIX_ . 'zeyvro_productgift_rule` r ON (r.`id_cart_rule` = cr.`id_cart_rule`)

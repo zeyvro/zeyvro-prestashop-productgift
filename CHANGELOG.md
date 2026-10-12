@@ -5,6 +5,58 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 0.1.6 — 2026-10-12
+
+### Corregido (ES)
+- Desactivar o borrar una fila (o cambiarle el regalo, o desinstalar) saca su regla de los carritos que aún no son
+  pedido, con el regalo: el núcleo deja en el carrito una regla ya aplicada aunque se desactive y el regalo seguía ahí
+  (medido en DEV 8.2.8). Los pedidos no se tocan.
+
+### Fixed (EN)
+- Disabling or deleting a row (or changing its gift, or uninstalling) removes its cart rule, and the gift, from carts
+  that are not orders yet. Orders are left untouched.
+
+---
+
+## 0.1.5 — 2026-10-12
+
+### Corregido (ES)
+- `views/js/front.js`: el repintado tras una recarga por ajax usa `setTimeout`; con `requestAnimationFrame` no corría con la
+  pestaña en segundo plano y la línea repintada se quedaba sin foto (medido en DEV con el resumen de steasycheckout).
+
+### Fixed (EN)
+- `views/js/front.js`: re-apply after ajax re-renders with `setTimeout` (`requestAnimationFrame` does not run in background tabs).
+
+---
+
+## 0.1.4 — 2026-10-12
+
+### Añadido (ES)
+- Foto del regalo en el sitio de su precio en carrito, desplegable, checkout, confirmación y detalle del pedido
+  (`views/js/front.js`, sin librerías, 40×40 px fijos, alt = nombre del regalo). El módulo deja una marca invisible
+  en ese sitio y el JS la cambia por la foto; sin JS el precio queda vacío. JS y CSS solo en páginas con regalo.
+
+### Added (EN)
+- Gift picture in place of its price on cart, cart dropdown, checkout, order confirmation and order detail
+  (`views/js/front.js`, no libraries, fixed 40×40 px, alt = gift name). Loaded only on pages with a gift.
+
+---
+
+## 0.1.3 — 2026-10-12
+
+### Añadido (ES)
+- Confirmación del pedido e historial (`actionPresentOrder`): la línea del regalo, con su foto, sin precio; Subtotal y Descuento sin el regalo. Arregla la 0.1.2, con la que la línea del regalo de la confirmación se quedaba sin foto.
+- Correo de confirmación (`actionPaymentModuleProductVarTplAfter` + `actionEmailSendBefore`): foto del regalo en el sitio de su importe, sin precio unitario; su regla fuera de los descuentos; «Productos» y «Descuentos» sin el regalo.
+- La línea de la regla en el carrito pasa a «REGALO: <nombre>» (sin emoji).
+- `upgrade/upgrade-0.1.3.php`: registra los hooks nuevos.
+
+### Added (EN)
+- Order confirmation and history: the gift line keeps its picture and has no price; Subtotal and Discount exclude the gift.
+- Order confirmation e-mail: the gift picture replaces its amount; its cart rule is removed from the discounts; Products and Discounts totals exclude the gift.
+- The cart rule line reads «GIFT: <name>» (no emoji).
+
+---
+
 ## 0.1.2 — 2026-10-12
 
 ### Añadido (ES)

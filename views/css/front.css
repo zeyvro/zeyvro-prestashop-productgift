@@ -45,3 +45,13 @@
 a[data-link-action="remove-voucher"][href="#zv-productgift"] {
     display: none !important;
 }
+
+/* Foto del regalo en el sitio de su precio (la pone views/js/front.js). Tamaño fijo. */
+.zv-productgift__price-img {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    max-width: none;
+    object-fit: contain;
+    vertical-align: middle;
+}
