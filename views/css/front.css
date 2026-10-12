@@ -40,3 +40,8 @@
   font-size: 14px;
   line-height: 1.3;
 }
+
+/* Línea de la regla de regalo en carrito/checkout: sin botón de quitar (cualquier tema). */
+a[data-link-action="remove-voucher"][href="#zv-productgift"] {
+    display: none !important;
+}

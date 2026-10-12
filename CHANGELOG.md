@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 0.1.2 — 2026-10-12
+
+### Añadido (ES)
+- Hook `actionPresentCart`: en carrito, carrito desplegable y checkout (del núcleo o de un módulo) el producto regalado ya no sale como línea de producto; va en la línea de su regla, «🎁 REGALO: <nombre>», sin importe y sin botón de quitar. Subtotal de productos y de descuentos sin el regalo, para que cuadren con el total. El carrito y el pedido reales no cambian.
+- `upgrade/upgrade-0.1.2.php`: registra el hook nuevo en instalaciones existentes.
+
+### Added (EN)
+- `actionPresentCart` hook: in cart, cart dropdown and checkout the gift product is no longer a product line; it is shown on its cart rule line («🎁 GIFT: <name>»), with no amount and no remove link. Products and discounts subtotals exclude the gift so they add up to the total.
+
+---
+
 ## 0.1.1 — 2026-10-12
 
 ### Corregido (ES)

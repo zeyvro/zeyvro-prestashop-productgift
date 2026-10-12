@@ -14,6 +14,7 @@ global $_MODULE;
 $_MODULE = [];
 
 $_MODULE['<{zeyvro_productgift}prestashop>gift_5b3989c1ef4b4bb765144c824a3608f3'] = 'REGALO';
+$_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_5b3989c1ef4b4bb765144c824a3608f3'] = 'REGALO';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_4d3d769b812b6faa6b76e1a8abaece2d'] = 'Activo';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_3745ca64d536bb5a88b682cd2f5f7051'] = 'Añadir regalo';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_3b8c8bf8ab2226d5a44454a20ad7fafb'] = 'Reglas de carrito';
