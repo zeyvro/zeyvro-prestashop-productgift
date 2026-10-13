@@ -5,6 +5,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 0.1.7 — 2026-10-13
+
+### Añadido (ES)
+- Pegatina «REGALO» sobre las imágenes en el tema Panda (módulo `ststickers`): el módulo crea una pegatina de texto
+  (abajo a la izquierda, texto por idioma desde sus traducciones) y un mapa por producto con los productos origen de las
+  filas activas; lo resincroniza al guardar, activar, desactivar, borrar y en la reinstalación. Al desinstalar, la pegatina
+  y su mapa se desactivan, no se borran. Id en `ZEYVROPRODUCTGIFT_STICKER_ID`. Sin `ststickers` activo no toca nada de Panda.
+- Respaldo para temas sin Panda: insignia nativa «REGALO» (hook `actionProductFlagsModifier`) en los productos origen,
+  solo cuando no está la pegatina de Panda.
+- Traducciones `fr.php` y `pl.php` con todas las cadenas; `es.php` con la nueva («ref.»).
+- Desplegables de producto y regalo del BO: la etiqueta lleva la referencia del producto, la de la combinación y el EAN13,
+  así el buscador los encuentra por referencia (el núcleo ya busca dentro del texto: `search_contains`).
+
+### Cambiado (ES)
+- Bloque de la ficha: el 🎁 va en su propio `span` (`.zv-productgift__icon`) a 22px, alineado con «REGALO».
+
+### Added (EN)
+- «GIFT» sticker over product images in the Panda theme (`ststickers`), kept in sync with the active rows; disabled, not deleted, on uninstall.
+- Fallback native product flag «GIFT» (`actionProductFlagsModifier`) when the Panda sticker is not in use.
+- `fr.php` and `pl.php` translations with every string.
+- BO product/gift selects show product reference, combination reference and EAN13, so they can be searched by reference.
+
+### Changed (EN)
+- Product page block: bigger 🎁 icon (22px) in its own span, aligned with «GIFT».
+
+---
+
 ## 0.1.6 — 2026-10-12
 
 ### Corregido (ES)

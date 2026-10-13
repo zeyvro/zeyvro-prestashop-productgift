@@ -12,6 +12,7 @@ if (!defined('_PS_VERSION_')) {
 
 require_once dirname(__FILE__) . '/classes/ZeyvroModuleTrait.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroProductgiftRow.php';
+require_once dirname(__FILE__) . '/classes/ZeyvroProductgiftSticker.php';
 
 /**
  * Regalo con producto: cada fila del BO (producto origen → producto regalo) se convierte en
@@ -45,6 +46,7 @@ class Zeyvro_Productgift extends Module
         'actionPresentOrder',
         'actionPaymentModuleProductVarTplAfter',
         'actionEmailSendBefore',
+        'actionProductFlagsModifier',
     ];
 
     /** @var bool true mientras hookActionPresentOrder lee las líneas del pedido (el carrito va sin tocar) */
@@ -53,12 +55,14 @@ class Zeyvro_Productgift extends Module
     private static $zvMailGiftsByCart = [];
     /** @var array<int, array<string, bool>> líneas del correo marcadas como regalo, por pedido */
     private static $zvMailMarked = [];
+    /** @var array<int, array<int, bool>> productos origen con fila activa, por tienda (insignia nativa) */
+    private static $zvFlagOrigins = [];
 
     public function __construct()
     {
         $this->name = 'zeyvro_productgift';
         $this->tab = 'promotions';
-        $this->version = '0.1.6';
+        $this->version = '0.1.7';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '8.99.99'];
@@ -95,6 +99,8 @@ class Zeyvro_Productgift extends Module
         Configuration::updateValue('ZEYVROPRODUCTGIFT_VERSION', $this->version);
         // Reinstalación: las filas sobreviven al uninstall; sus reglas se reactivan aquí.
         ZeyvroProductgiftRow::resyncAll();
+        // Pegatina «REGALO» de Panda (solo si ststickers está instalado y activo).
+        ZeyvroProductgiftSticker::install();
 
         return true;
     }
@@ -105,6 +111,7 @@ class Zeyvro_Productgift extends Module
         // Las reglas de carrito del módulo se DESACTIVAN (no se borran): sin módulo no hay
         // panel para gestionarlas y seguirían regalando. Pedidos hechos: intactos.
         ZeyvroProductgiftRow::disableAllCartRules();
+        ZeyvroProductgiftSticker::disable();
         $this->uninstallBase();             // trait: zvUninstallTab + unregister auto-repair
         foreach (self::ZV_HOOKS as $hook) {
             $this->unregisterHook($hook);
@@ -757,6 +764,39 @@ class Zeyvro_Productgift extends Module
             $this->zvLog('zeyvro_productgift display: ' . $t->getMessage(), 3);
 
             return '';
+        }
+    }
+
+    /**
+     * Respaldo para temas sin la pegatina de Panda: insignia nativa «REGALO» en los productos
+     * origen de una fila activa. Con la pegatina de ststickers activa no se añade (no duplicar).
+     */
+    public function hookActionProductFlagsModifier($params): void
+    {
+        try {
+            if (!isset($params['flags'], $params['product']) || ZeyvroProductgiftSticker::inUse()) {
+                return;
+            }
+            $product = $params['product'];
+            $idProduct = (is_array($product) || $product instanceof ArrayAccess) && isset($product['id_product'])
+                ? (int) $product['id_product'] : 0;
+            if ($idProduct <= 0) {
+                return;
+            }
+            $idShop = (int) $this->context->shop->id;
+            if (!isset(self::$zvFlagOrigins[$idShop])) {
+                $rows = Db::getInstance()->executeS(
+                    'SELECT DISTINCT `id_product` FROM `' . _DB_PREFIX_ . 'zeyvro_productgift`
+                     WHERE `active` = 1 AND `id_shop` = ' . $idShop
+                );
+                self::$zvFlagOrigins[$idShop] = is_array($rows)
+                    ? array_fill_keys(array_map('intval', array_column($rows, 'id_product')), true) : [];
+            }
+            if (isset(self::$zvFlagOrigins[$idShop][$idProduct])) {
+                $params['flags']['zv-gift'] = ['type' => 'zv-gift', 'label' => $this->l('GIFT')];
+            }
+        } catch (Throwable $t) {
+            $this->zvLog('zeyvro_productgift flags: ' . $t->getMessage(), 3);
         }
     }
 

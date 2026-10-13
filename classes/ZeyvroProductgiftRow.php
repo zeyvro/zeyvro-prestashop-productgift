@@ -65,8 +65,10 @@ class ZeyvroProductgiftRow extends ObjectModel
         if (!parent::add($auto_date, $null_values)) {
             return false;
         }
+        $ok = $this->syncCartRules();
+        ZeyvroProductgiftSticker::sync();
 
-        return $this->syncCartRules();
+        return $ok;
     }
 
     public function update($null_values = false)
@@ -74,15 +76,19 @@ class ZeyvroProductgiftRow extends ObjectModel
         if (!parent::update($null_values)) {
             return false;
         }
+        $ok = $this->syncCartRules();
+        ZeyvroProductgiftSticker::sync();
 
-        return $this->syncCartRules();
+        return $ok;
     }
 
     public function delete()
     {
         $this->deleteCartRules();
+        $ok = parent::delete();
+        ZeyvroProductgiftSticker::sync();
 
-        return parent::delete();
+        return $ok;
     }
 
     /* =====================================================================
@@ -375,6 +381,7 @@ class ZeyvroProductgiftRow extends ObjectModel
                 $gift->syncCartRules();
             }
         }
+        ZeyvroProductgiftSticker::sync();
     }
 
     /**

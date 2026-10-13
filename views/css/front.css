@@ -32,9 +32,18 @@
   gap: 2px;
 }
 .zv-productgift__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .04em;
+  line-height: 1;
+}
+.zv-productgift__icon {
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0;
 }
 .zv-productgift__name {
   font-size: 14px;

@@ -224,7 +224,7 @@ class AdminZeyvroProductgiftController extends ModuleAdminController
         $idShop = (int) $this->context->shop->id;
         $options = [['id' => '', 'name' => '—']];
         $products = Db::getInstance()->executeS(
-            'SELECT p.`id_product`, p.`cache_is_pack`, ps.`active`, pl.`name`
+            'SELECT p.`id_product`, p.`reference`, p.`ean13`, p.`cache_is_pack`, ps.`active`, pl.`name`
              FROM `' . _DB_PREFIX_ . 'product` p
              INNER JOIN `' . _DB_PREFIX_ . 'product_shop` ps ON (ps.`id_product` = p.`id_product` AND ps.`id_shop` = ' . $idShop . ')
              LEFT JOIN `' . _DB_PREFIX_ . 'product_lang` pl ON (pl.`id_product` = p.`id_product`
@@ -232,9 +232,11 @@ class AdminZeyvroProductgiftController extends ModuleAdminController
              ORDER BY pl.`name` ASC, p.`id_product` ASC'
         );
         $combinations = $this->getCombinationLabels();
+        $combinationCodes = $this->getCombinationCodes();
         foreach (is_array($products) ? $products : [] as $product) {
             $idProduct = (int) $product['id_product'];
-            $label = '#' . $idProduct . ' ' . $product['name'];
+            $label = '#' . $idProduct . ' ' . $product['name']
+                . $this->formatCodes((string) $product['reference'], (string) $product['ean13']);
             if ((int) $product['cache_is_pack']) {
                 $label .= ' [' . $this->l('pack') . ']';
             }
@@ -249,11 +251,47 @@ class AdminZeyvroProductgiftController extends ModuleAdminController
                 $options[] = ['id' => $idProduct . '-0', 'name' => $label . ' — ' . $this->l('any combination')];
             }
             foreach ($combinations[$idProduct] as $idAttribute => $combinationLabel) {
-                $options[] = ['id' => $idProduct . '-' . $idAttribute, 'name' => $label . ' — ' . $combinationLabel];
+                $options[] = [
+                    'id' => $idProduct . '-' . $idAttribute,
+                    'name' => $label . ' — ' . $combinationLabel . ($combinationCodes[$idAttribute] ?? ''),
+                ];
             }
         }
 
         return $options;
+    }
+
+    /**
+     * « [ref. X · EAN Y]» para que el buscador de los desplegables encuentre por referencia o EAN13.
+     */
+    private function formatCodes(string $reference, string $ean13): string
+    {
+        $parts = [];
+        if (trim($reference) !== '') {
+            $parts[] = $this->l('ref.') . ' ' . trim($reference);
+        }
+        if (trim($ean13) !== '') {
+            $parts[] = 'EAN ' . trim($ean13);
+        }
+
+        return $parts ? ' [' . implode(' · ', $parts) . ']' : '';
+    }
+
+    /**
+     * @return array<int, string> [id_product_attribute => « [ref. X · EAN Y]»] (solo combinaciones con alguno)
+     */
+    private function getCombinationCodes(): array
+    {
+        $rows = Db::getInstance()->executeS(
+            'SELECT `id_product_attribute`, `reference`, `ean13` FROM `' . _DB_PREFIX_ . 'product_attribute`
+             WHERE `reference` <> \'\' OR `ean13` <> \'\''
+        );
+        $codes = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $codes[(int) $row['id_product_attribute']] = $this->formatCodes((string) $row['reference'], (string) $row['ean13']);
+        }
+
+        return $codes;
     }
 
     /**

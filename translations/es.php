@@ -49,3 +49,4 @@ $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_f18eefd2a76c42f1013
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_e775be281069d5ab1897fb02fe8ba00c'] = 'cualquier combinación';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_19d3894f53ce79c3f836f26cf8a3be3b'] = 'inactivo';
 $_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_b484857901742afc9e9d4e9853596ce2'] = 'pack';
+$_MODULE['<{zeyvro_productgift}prestashop>zeyvro_productgift_b5b140c609c71adbe3df30cdddce8f1b'] = 'ref.';
