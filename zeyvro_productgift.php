@@ -61,8 +61,8 @@ class Zeyvro_Productgift extends Module
     public function __construct()
     {
         $this->name = 'zeyvro_productgift';
-        $this->tab = 'promotions';
-        $this->version = '0.1.7';
+        $this->tab = 'advertising_marketing';
+        $this->version = '0.1.8';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '8.99.99'];
@@ -735,9 +735,14 @@ class Zeyvro_Productgift extends Module
         $name = (string) Product::getProductName($idProduct, $idAttribute ?: null, $idLang);
         $width = $image['width'] > 0 ? min(60, $image['width']) : 60;
 
-        return '<img src="' . htmlspecialchars($image['url'], ENT_QUOTES, 'UTF-8') . '" width="' . $width
-            . '" alt="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8')
-            . '" style="display:block;border:0;max-width:' . $width . 'px;height:auto">';
+        $tpl = $this->context->smarty->createTemplate($this->local_path . 'views/templates/hook/mail-image.tpl');
+        $tpl->assign([
+            'zv_mail_img_url' => (string) $image['url'],
+            'zv_mail_img_width' => (int) $width,
+            'zv_mail_img_alt' => $name,
+        ]);
+
+        return trim((string) $tpl->fetch());
     }
 
     /**

@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 0.1.8 - 2026-11-04
+
+### Corregido (ES)
+- Pestaña del módulo `advertising_marketing` (el Validator rechazaba `promotions`).
+- La foto del regalo en el correo sale de la plantilla `views/templates/hook/mail-image.tpl` en lugar de HTML en PHP.
+- Upgrade 0.1.8 sin cambios de esquema ni de configuración.
+
 ## 0.1.7 — 2026-10-13
 
 ### Añadido (ES)
