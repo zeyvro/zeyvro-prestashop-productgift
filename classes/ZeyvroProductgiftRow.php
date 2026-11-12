@@ -60,7 +60,7 @@ class ZeyvroProductgiftRow extends ObjectModel
         ],
     ];
 
-    public function add($auto_date = true, $null_values = false)
+    public function add($auto_date = true, $null_values = false): bool
     {
         if (!parent::add($auto_date, $null_values)) {
             return false;
@@ -71,7 +71,7 @@ class ZeyvroProductgiftRow extends ObjectModel
         return $ok;
     }
 
-    public function update($null_values = false)
+    public function update($null_values = false): bool
     {
         if (!parent::update($null_values)) {
             return false;
@@ -82,10 +82,10 @@ class ZeyvroProductgiftRow extends ObjectModel
         return $ok;
     }
 
-    public function delete()
+    public function delete(): bool
     {
         $this->deleteCartRules();
-        $ok = parent::delete();
+        $ok = (bool) parent::delete();
         ZeyvroProductgiftSticker::sync();
 
         return $ok;

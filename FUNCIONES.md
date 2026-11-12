@@ -1,6 +1,6 @@
-# FUNCIONES — zeyvro_productgift 1.8.0
+# FUNCIONES — zeyvro_productgift 1.8.1
 
-- Fecha: 2026-11-12 (Code, sesión GIFT180; rangos medidos de nuevo sobre el código 1.8.0)
+- Fecha: 2026-11-12 (Code, sesión GIFT180; rangos medidos sobre el código 1.8.0; la 1.8.1 solo añade `: bool` a `add/update/delete` de `ZeyvroProductgiftRow` sin mover líneas)
 - Medido en: el código de este repo, el mismo que empaqueta `build-module-zip.py` (rangos sacados con un script: firma → llave de cierre, `token_get_all`).
 - Líneas: `fichero:inicio-fin`. Sin fichero = `zeyvro_productgift.php`. `Row` = `classes/ZeyvroProductgiftRow.php`. `Stk` = `classes/ZeyvroProductgiftSticker.php`. `Ctrl` = `controllers/admin/AdminZeyvroProductgiftController.php`. `Trait` = `classes/ZeyvroModuleTrait.php`.
 
@@ -14,7 +14,7 @@
 | F6 | Consultas | `Row` `getActiveForProduct` :343-354 · `existsDuplicate` :359-370 · `log` :403-409 | Filas activas de un producto · duplicados · log que no lanza. |
 | F7 | Bloque en la ficha | `hookDisplayUnderProductVariants` :754-773 · `getCurrentProduct` :811-831 · `getVisibleGifts` :839-871 · `getImageType` :876-886 · `getGiftImage` :893-921 · `views/templates/hook/gift.tpl` | Imagen, nombre y «🎁 REGALO» (icono en `.zv-productgift__icon`, 22px), sin precio. Oculto si el regalo está inactivo o sin stock (con gestión de stock). |
 | F8 | CSS y JS del módulo | `hookActionFrontControllerSetMedia` :167-192 · `zvFrontGiftKeys` :202-233 · `zvFrontGiftData` :243-265 · `cartHasModuleGift` :438-445 · `views/css/front.css` · `views/js/front.js` | Solo en páginas con regalo: fichas con filas activas, carrito con regla del módulo, confirmación/detalle de un pedido con regalo (del cliente). CSS: bloque y «quitar» oculto. JS: cambia la marca invisible U+2063 (`GIFT_PRICE_MARK`) del sitio del precio por la foto del regalo (40×40, alt = nombre); repite tras repintados por ajax. |
-| F9 | Auto-upgrade | `runAutoUpgrade` :928-998 · `isModuleManagerRequest` :1005-1010 · `upgrade/upgrade-0.1.2.php` … `upgrade/upgrade-1.8.0.php` | Igual que la plantilla (clave `ZEYVROPRODUCTGIFT_VERSION`). 0.1.2 registra `actionPresentCart`; 0.1.3 registra `actionPresentOrder`, `actionPaymentModuleProductVarTplAfter` y `actionEmailSendBefore`; 0.1.4, 0.1.5 y 0.1.6 solo limpian cachés; 0.1.7 registra `actionProductFlagsModifier` y crea o reutiliza la pegatina con su mapa; 0.1.8 y 1.8.0 no hacen nada (devuelven true). Sin cambios de esquema propio. |
+| F9 | Auto-upgrade | `runAutoUpgrade` :928-998 · `isModuleManagerRequest` :1005-1010 · `upgrade/upgrade-0.1.2.php` … `upgrade/upgrade-1.8.1.php` | Igual que la plantilla (clave `ZEYVROPRODUCTGIFT_VERSION`). 0.1.2 registra `actionPresentCart`; 0.1.3 registra `actionPresentOrder`, `actionPaymentModuleProductVarTplAfter` y `actionEmailSendBefore`; 0.1.4, 0.1.5 y 0.1.6 solo limpian cachés; 0.1.7 registra `actionProductFlagsModifier` y crea o reutiliza la pegatina con su mapa; 0.1.8, 1.8.0 y 1.8.1 no hacen nada (devuelven true). Sin cambios de esquema propio. |
 | F10 | Pestañas y auto-reparación | `Trait` `ensureTabs` :227-243 · `zvEnsureParentTab` :258-313 · `zvEnsureChildTab` :319-348 · `zvUninstallTab` :353-369 · `hookActionAdminControllerSetMedia` :432-440 · `zvEnsureHooks` :450-482 | Pestaña bajo `AdminZeyvroParent` y hooks que falten. |
 | F11 | Log, OPcache y ayudas | `Trait` `zvLog` :63-72 · `zvInvalidateOwnOpcache` :86-112 · `zvEscapeLike` :121-124 · `zvDbWrite` :131-140 · `zvStripBasePath` :146-160 · `zvToShopPath` :170-182 · `zvShopBaseUri` :189-199 · `zvIsAllowedRedirectUrl` :206-216 | Comunes a todos los módulos. |
 | F13 | Regalo en carrito y checkout | `hookActionPresentCart` :275-313 · `zvMoveGiftsToRules` :321-400 · `getModuleGiftRules` :407-433 · `zvReadProperty` :452-458 | Con reglas del módulo en el carrito: presenta con regalos separados, quita la unidad regalada de los productos, resta su importe del subtotal de productos y de descuentos (si queda 0, sin línea de descuentos), ajusta el número de artículos y deja la regla como «REGALO: <nombre>» con la marca de la foto en el importe y sin enlace de quitar. Solo cambia lo pintado. |
@@ -26,4 +26,4 @@
 
 Traducciones: `translations/es.php`, `fr.php`, `pl.php` (37 cadenas cada uno).
 
-Compatibilidad declarada: PrestaShop 8.2.0 – 9.2.0 (`zeyvro_productgift.php`, `config.xml`; desde 1.8.0). Probado: pendiente del smoke de la 1.8.0.
+Compatibilidad declarada: PrestaShop 8.2.0 – 9.2.0 (`zeyvro_productgift.php`, `config.xml`; desde 1.8.0). Probado: pendiente del smoke de la 1.8.1.

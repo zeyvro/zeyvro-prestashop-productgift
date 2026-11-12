@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.8.1 - 2026-11-12
+
+### Corregido (ES)
+- `ZeyvroProductgiftRow::add()`, `update()` y `delete()` declaran el tipo de retorno `bool`. Sin cambios de comportamiento.
+- Upgrade 1.8.1 sin cambios de esquema ni de configuración.
+- La 1.8.0 no se publicó.
+
+### Fixed (EN)
+- `ZeyvroProductgiftRow::add()`, `update()` and `delete()` declare the `bool` return type. No behaviour changes.
+- 1.8.1 upgrade with no schema or configuration changes.
+- 1.8.0 was not released.
+
 ## 1.8.0 - 2026-11-12
 
 ### Cambiado (ES)
