@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.8.0 - 2026-11-12
+
+### Cambiado (ES)
+- Fin del desarrollo: la versión pasa de 0.1.8 a 1.8.0 (decisión de Alex, 2026-11-12). Sin cambios de funciones.
+- Compatibilidad declarada: PrestaShop 8.2.0 – 9.2.0 (antes 8.2.0 – 8.99.99): el máximo es la versión más alta que
+  prueba el banco de pruebas.
+- Upgrade 1.8.0 sin cambios de esquema ni de configuración.
+
+### Changed (EN)
+- Development finished: version moves from 0.1.8 to 1.8.0. No functional changes.
+- Declared compatibility: PrestaShop 8.2.0 – 9.2.0 (was 8.2.0 – 8.99.99).
+- 1.8.0 upgrade with no schema or configuration changes.
+
 ## 0.1.8 - 2026-11-04
 
 ### Corregido (ES)

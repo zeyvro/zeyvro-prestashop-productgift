@@ -62,10 +62,10 @@ class Zeyvro_Productgift extends Module
     {
         $this->name = 'zeyvro_productgift';
         $this->tab = 'advertising_marketing';
-        $this->version = '0.1.8';
+        $this->version = '1.8.0';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
-        $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '8.99.99'];
+        $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '9.2.0'];
         $this->bootstrap = true;
 
         parent::__construct();

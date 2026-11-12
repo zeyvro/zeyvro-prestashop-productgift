@@ -2,7 +2,7 @@
 <module>
     <name>zeyvro_productgift</name>
     <displayName><![CDATA[Zeyvro Product Gift]]></displayName>
-    <version><![CDATA[0.1.8]]></version>
+    <version><![CDATA[1.8.0]]></version>
     <description><![CDATA[Give a free product with another product or pack, using native PrestaShop cart rules.]]></description>
     <author><![CDATA[Zeyvro]]></author>
     <tab><![CDATA[advertising_marketing]]></tab>
@@ -11,6 +11,6 @@
     <limited_countries></limited_countries>
     <ps_versions_compliancy>
         <min>8.2.0</min>
-        <max>8.99.99</max>
+        <max>9.2.0</max>
     </ps_versions_compliancy>
 </module>
