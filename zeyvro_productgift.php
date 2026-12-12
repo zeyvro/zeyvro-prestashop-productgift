@@ -9,6 +9,7 @@
 if (!defined('_PS_VERSION_')) {
     exit;
 }
+require_once __DIR__ . '/classes/ZeyvroPhoneHome.php';
 
 require_once dirname(__FILE__) . '/classes/ZeyvroModuleTrait.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroProductgiftRow.php';
@@ -62,10 +63,10 @@ class Zeyvro_Productgift extends Module
     {
         $this->name = 'zeyvro_productgift';
         $this->tab = 'advertising_marketing';
-        $this->version = '1.8.1';
+        $this->version = '1.8.2';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
-        $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '9.2.0'];
+        $this->ps_versions_compliancy = ['min' => '8.2.0', 'max' => '9.2.1'];
         $this->bootstrap = true;
 
         parent::__construct();
@@ -101,6 +102,9 @@ class Zeyvro_Productgift extends Module
         ZeyvroProductgiftRow::resyncAll();
         // Pegatina «REGALO» de Panda (solo si ststickers está instalado y activo).
         ZeyvroProductgiftSticker::install();
+
+        // lista 1 (#670): aviso con dominio y versiones; nunca hace fallar la instalación.
+        (new ZeyvroPhoneHome($this, $this->context))->sendInstallNotice('install');
 
         return true;
     }
