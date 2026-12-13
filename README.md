@@ -1,4 +1,4 @@
-# zeyvro_productgift — Zeyvro Product Gift
+# Zeyvro Product Gift - Free Gift with Purchase for PrestaShop 8 & 9
 
 ![Version](https://img.shields.io/badge/version-0.1.6-6C63FF)
 ![PrestaShop](https://img.shields.io/badge/PrestaShop-8.2-00D9A3)
