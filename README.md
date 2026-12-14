@@ -60,3 +60,9 @@ Limpieza completa: `sql/uninstall.sql`.
 **ES.** Al instalar o actualizar el módulo, se envía a zeyvro.com el dominio de la tienda, la versión del módulo y las versiones de PrestaShop y PHP, para saber dónde se usan nuestros módulos y qué versiones mantener. No se envía ningún correo ni dato personal, y no se avisa desde dominios locales o de pruebas. Responsable: Zeyvro (zeyvro.com). Base legal: interés legítimo (RGPD art. 6.1.f). Puedes oponerte escribiendo a admin@zeyvro.com.
 
 **EN.** When the module is installed or updated, it sends to zeyvro.com the shop domain, the module version and the PrestaShop and PHP versions, to know where our modules are used and which versions to support. No email or personal data is sent, and local or test domains are not reported. Controller: Zeyvro (zeyvro.com). Legal basis: legitimate interest (GDPR art. 6.1.f). You can object by writing to admin@zeyvro.com.
+
+<!-- zeyvro-links-2026-12 -->
+## Made by Zeyvro
+
+- PrestaShop fixes, audits and paid modules (SEO Redirect 301, Merchandiser, Smart Search): [zeyvro.com](https://zeyvro.com/)
+- Who builds and supports this module: [Alex, Zeyvro](https://zeyvro.com/en/about-alex/) · Support: hola@zeyvro.com
